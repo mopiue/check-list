@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Чек-лист продаж · Авто с пробегом</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            background: #f7f9fc;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 0.6rem;
+            height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 920px;
+            height: 100%;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+            padding: 0.9rem 1.4rem 0.85rem;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 0.55rem;
+            flex-shrink: 0;
+            gap: 1rem;
+        }
+
+        h1 {
+            font-size: 1.28rem;
+            font-weight: 600;
+            color: #1e293b;
+            letter-spacing: -0.01em;
+        }
+
+        .subhead {
+            font-size: 0.78rem;
+            color: #7b8ba1;
+            white-space: nowrap;
+        }
+
+        /* Панель менеджера */
+        .manager-bar {
+            display: flex;
+            align-items: flex-end;
+            gap: 0.6rem;
+            margin-bottom: 0.6rem;
+            flex-shrink: 0;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px dashed #e2e8f0;
+        }
+
+        .manager-field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.15rem;
+            flex: 0 1 260px;
+        }
+
+        .manager-field label {
+            font-size: 0.64rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: #6b7c90;
+        }
+
+        .manager-field input {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 0.3rem 0.55rem;
+            font-size: 0.84rem;
+            color: #1e293b;
+            outline: none;
+            transition: 0.15s;
+            width: 100%;
+            height: 32px;
+        }
+
+        .manager-field input:focus {
+            border-color: #94a3b8;
+            background: #ffffff;
+            box-shadow: 0 0 0 2px rgba(148,163,184,0.15);
+        }
+
+        .save-btn {
+            background: #ffffff;
+            border: 1px solid #d0d9e3;
+            color: #4b5b6b;
+            padding: 0 1rem;
+            height: 32px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.15s;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .save-btn:hover {
+            background: #f2f6fa;
+            border-color: #b7c4d4;
+            color: #1e2c3c;
+        }
+
+        .save-btn:active { transform: scale(0.97); }
+
+        .save-btn.saved {
+            border-color: #a3cfa3;
+            background: #f0f7f1;
+            color: #3b7a57;
+        }
+
+        .save-status {
+            font-size: 0.7rem;
+            color: #93a3b4;
+            margin-left: 0.35rem;
+            align-self: center;
+            opacity: 0;
+            transition: opacity 0.25s;
+        }
+
+        .save-status.show { opacity: 1; }
+
+        /* Поля ввода */
+        .input-row {
+            display: grid;
+            grid-template-columns: 1.1fr 1.2fr 0.8fr 0.8fr 1fr;
+            gap: 0.6rem;
+            margin-bottom: 0.5rem;
+            flex-shrink: 0;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.15rem;
+        }
+
+        .field label {
+            font-size: 0.64rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: #6b7c90;
+        }
+
+        .field input {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 0.3rem 0.55rem;
+            font-size: 0.84rem;
+            color: #1e293b;
+            outline: none;
+            transition: 0.15s;
+            width: 100%;
+            height: 32px;
+        }
+
+        .field input:focus {
+            border-color: #94a3b8;
+            background: #ffffff;
+            box-shadow: 0 0 0 2px rgba(148,163,184,0.15);
+        }
+
+        .field input::placeholder {
+            color: #b6c2d0;
+            font-size: 0.78rem;
+        }
+
+        /* Чекбоксы */
+        .options-row {
+            display: flex;
+            align-items: center;
+            gap: 1.3rem;
+            margin-bottom: 0.55rem;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+            padding: 0.05rem 0;
+        }
+
+        .options-label {
+            font-size: 0.64rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: #6b7c90;
+        }
+
+        .opt-check {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.82rem;
+            color: #1e293b;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .opt-check input[type="checkbox"] {
+            width: 0.92rem;
+            height: 0.92rem;
+            accent-color: #3b7a57;
+            cursor: pointer;
+        }
+
+        /* Чек-лист */
+        .checklist {
+            display: flex;
+            flex-direction: column;
+            gap: 0.38rem;
+            flex: 1 1 auto;
+            overflow-y: auto;
+            padding-right: 2px;
+            margin-bottom: 0.5rem;
+            scrollbar-width: thin;
+        }
+
+        .checklist::-webkit-scrollbar { width: 5px; }
+        .checklist::-webkit-scrollbar-thumb { background: #d5dde6; border-radius: 10px; }
+
+        .check-item {
+            display: flex;
+            align-items: center;
+            gap: 0.58rem;
+            background: #ffffff;
+            border-radius: 9px;
+            padding: 0.3rem 0.8rem 0.3rem 0.6rem;
+            border: 1px solid #eef2f7;
+            cursor: pointer;
+            transition: background 0.12s, border-color 0.12s;
+            flex-shrink: 0;
+        }
+
+        .check-item:hover {
+            background: #fafdff;
+            border-color: #d5e0ec;
+        }
+
+        .check-item.done {
+            background: #f0f7f1;
+            border-color: #cde1cd;
+        }
+
+        .check-item.done .item-text {
+            color: #7a8a7a;
+            text-decoration: line-through;
+            text-decoration-color: #a8bfa8;
+        }
+
+        .check-item input[type="checkbox"] {
+            width: 0.95rem;
+            height: 0.95rem;
+            accent-color: #3b7a57;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .item-text {
+            font-size: 0.83rem;
+            line-height: 1.25;
+            color: #1f2a3f;
+            flex: 1;
+            word-break: break-word;
+        }
+
+        .item-number {
+            display: inline-block;
+            min-width: 1.35rem;
+            color: #8296aa;
+            font-weight: 600;
+            margin-right: 0.12rem;
+        }
+
+        /* Выделение */
+        .item-text strong,
+        .item-text b {
+            font-weight: 600;
+            color: #2c3e50;
+            background: #eef4fb;
+            padding: 0 3px;
+            border-radius: 3px;
+        }
+
+        .ph-empty {
+            color: #b0bcc9;
+            font-weight: 500;
+            background: #f5f8fc;
+            padding: 0 3px;
+            border-radius: 3px;
+        }
+
+        /* Нижняя панель */
+        .footer-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+            padding-top: 0.45rem;
+            border-top: 1px solid #eef2f7;
+            gap: 1rem;
+        }
+
+        .reset-btn {
+            background: #ffffff;
+            border: 1px solid #d0d9e3;
+            color: #4b5b6b;
+            padding: 0.4rem 1.4rem;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            cursor: pointer;
+            transition: 0.15s;
+            letter-spacing: 0.2px;
+            white-space: nowrap;
+        }
+
+        .reset-btn:hover {
+            background: #f2f6fa;
+            border-color: #b7c4d4;
+            color: #1e2c3c;
+        }
+
+        .reset-btn:active { transform: scale(0.98); }
+
+        .footer-note {
+            font-size: 0.72rem;
+            color: #93a3b4;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 780px) {
+            html, body { overflow: auto; height: auto; }
+            body { padding: 0.5rem; }
+            .container { height: auto; border-radius: 14px; padding: 0.9rem; }
+            .input-row { grid-template-columns: 1fr 1fr; }
+            .options-row { gap: 0.9rem; }
+            .footer-bar { flex-wrap: wrap; }
+            .manager-bar { flex-wrap: wrap; }
+            .manager-field { flex: 1 1 100%; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>Чек-лист звонка</h1>
+        <span class="subhead">Авто с пробегом · ГК Нижегородец</span>
+    </div>
+
+    <!-- Панель менеджера -->
+    <div class="manager-bar">
+        <div class="manager-field">
+            <label for="managerName">Имя менеджера</label>
+            <input type="text" id="managerName" placeholder="Денис" autocomplete="off">
+        </div>
+        <button class="save-btn" id="saveManagerBtn" title="Сохранить имя менеджера">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                <polyline points="17 21 17 13 7 13 7 21"/>
+                <polyline points="7 3 7 8 15 8"/>
+            </svg>
+            Сохранить
+        </button>
+        <span class="save-status" id="saveStatus">Сохранено</span>
+    </div>
+
+    <!-- Поля ввода -->
+    <div class="input-row">
+        <div class="field">
+            <label for="clientName">Имя клиента</label>
+            <input type="text" id="clientName" placeholder="Михаил" autocomplete="off">
+        </div>
+        <div class="field">
+            <label for="carModel">Автомобиль</label>
+            <input type="text" id="carModel" placeholder="Ford Focus 1.6" autocomplete="off">
+        </div>
+        <div class="field">
+            <label for="carPrice">Цена</label>
+            <input type="text" id="carPrice" placeholder="290 000 ₽" autocomplete="off">
+        </div>
+        <div class="field">
+            <label for="carMileage">Пробег</label>
+            <input type="text" id="carMileage" placeholder="120 000 км" autocomplete="off">
+        </div>
+        <div class="field">
+            <label for="visitDate">Дата визита</label>
+            <input type="text" id="visitDate" placeholder="Суббота 15:00" autocomplete="off">
+        </div>
+    </div>
+
+    <!-- Чекбоксы -->
+    <div class="options-row">
+        <span class="options-label">Покупка:</span>
+        <label class="opt-check"><input type="checkbox" id="optCredit"> Кредит</label>
+        <label class="opt-check"><input type="checkbox" id="optInstallment"> Рассрочка</label>
+        <span class="options-label" style="margin-left: 0.8rem;">Обмен:</span>
+        <label class="opt-check"><input type="checkbox" id="optTradeIn"> Трейд-ин</label>
+    </div>
+
+    <!-- Чек-лист -->
+    <div class="checklist" id="checklist">
+        <div class="check-item"><input type="checkbox" id="item1"><span class="item-text"><span class="item-number">1.</span> Добрый день, меня зовут <b data-field="manager">Денис</b>, менеджер отдела продаж Авто с пробегом, <b>ГРУППА КОМПАНИЙ НИЖЕГОРОДЕЦ</b></span></div>
+        <div class="check-item"><input type="checkbox" id="item2"><span class="item-text"><span class="item-number">2.</span> Подскажите пожалуйста, как могу к вам обращаться? Очень приятно, <b data-field="name">«имя клиента»</b>, по какому авто у вас вопрос?</span></div>
+        <div class="check-item"><input type="checkbox" id="item3"><span class="item-text"><span class="item-number">3.</span> Да <b data-field="name">«имя клиента»</b>, такой авто у нас есть, <b>находится по адресу Комсомольская шоссе 14Ак1</b>, так же хочу отметить, что у нас каждый <b>авто проверен по 100 пунктам диагностики, ВЫДАЕМ ГАРАНТИЙНЫЙ СЕРТИФИКАТ</b>. Какие у вас вопросы по авто?</span></div>
+        <div class="check-item"><input type="checkbox" id="item4"><span class="item-text"><span class="item-number">4.</span> <b data-field="name">«имя клиента»</b>, какой сейчас у вас автомобиль?</span></div>
+        <div class="check-item"><input type="checkbox" id="item5"><span class="item-text"><span class="item-number">5.</span> Сейчас по <b>ТИ</b> у нас <b>ВЫСОКАЯ ОЦЕНКА, ДОПОЛНИТЕЛЬНАЯ ВЫГОДА</b> на новый авто, <b>юридически чистая</b> сделка.</span></div>
+        <div class="check-item"><input type="checkbox" id="item6"><span class="item-text"><span class="item-number">6.</span> А как покупку планируете, наличные или кредитование?</span></div>
+        <div class="check-item"><input type="checkbox" id="item7"><span class="item-text"><span class="item-number">7.</span> У нас сейчас есть кредитование под <b>НИЗКУЮ СТАВКУ 0.01%, РЕФЕНАНСИРОВАНИЕ</b>, а также <b>КРЕДИТНЫЕ КАНИКУЛЫ</b>.</span></div>
+        <div class="check-item"><input type="checkbox" id="item8"><span class="item-text"><span class="item-number">8.</span> А вы рассматриваете именно этот авто или какие-то еще?</span></div>
+        <div class="check-item"><input type="checkbox" id="item9"><span class="item-text"><span class="item-number">9.</span> <b>У нас склад более 1000 авто</b>. Так же есть <b>ЗАКРЫТЫЙ СКЛАД В ТАКОМ ЖЕ СЕГМЕНТЕ</b> и <b>В ТАКОМ ЖЕ БЮДЖЕТЕ</b>. Этот склад не публикуется в интернете, показываем при личном визите.</span></div>
+        <div class="check-item"><input type="checkbox" id="item10"><span class="item-text"><span class="item-number">10.</span> <b data-field="name">«имя клиента»</b>, ПО ДАННОМУ АВТО СЕГОДНЯ УЖЕ ЗВОНИЛИ, ПОЭТОМУ СОВЕТУЮ С ВИЗИТОМ НЕ ОТКЛАДЫВАТЬ.</span></div>
+        <div class="check-item"><input type="checkbox" id="item11"><span class="item-text"><span class="item-number">11.</span> <b>ПРЕДЛАГАЮ СЛЕДУЮЩИЙ ПЛАН ДЕЙСТВИЙ: вы ПРИЕЗЖАЕТЕ, мы на МЕСТЕ ПОСМОТРИМ С ВАМИ АВТОМОБИЛЬ, ПОДБЕРЕМ ДЛЯ ВАС ЛУЧШИЙ ВАРИАНТ И СДЕЛАЕМ ОТЛИЧНЫЕ УСЛОВИЯ ДЛЯ ПОКУПКИ АВТОМОБИЛЯ. ОСТАЛОСЬ ТОЛЬКО ЗАПЛАНИРОВАТЬ ВИЗИТ ИЛИ ЗВОНОК, ВАМ КОГДА БУДЕТ УДОБНО ПОДЪЕХАТЬ?</b></span></div>
+        <div class="check-item"><input type="checkbox" id="item13"><span class="item-text"><span class="item-number">13.</span> <b>ДАВАЙТЕ Я ЗАПИШУ ВАШ НОМЕР ТЕЛЕФОНА И ОТПРАВЛЮ ВАМ СВОЮ СМС-ВИЗИТКУ. ТАМ БУДЕТ ТОЧНЫЙ АДРЕС И МОЙ ЛИЧНЫЙ НОМЕР ТЕЛ.</b></span></div>
+        <div class="check-item"><input type="checkbox" id="item14"><span class="item-text"><span class="item-number">14.</span> <b data-field="name">«имя клиента»</b>, мы находимся по адресу <b>КОМСОМОЛЬСКАЯ ПЛОЩАДЬ 14Ак1</b>. ЗНАЕТЕ КАК ДО НАС ДОБРАТЬСЯ? <b>Ориентир кинотеатр завод «Красный якорь», рядом с кинотеатром Москва</b></span></div>
+        <div class="check-item"><input type="checkbox" id="item15"><span class="item-text"><span class="item-number">15.</span> <span id="summaryText">Давайте подведем краткий итог нашего разговора, чтобы я зафиксировал информацию: <b>имя клиента</b>, интересуетесь <b>авто</b> за <b>цена</b>, рассматриваете покупку в <b>КРЕДИТ/РАССРОЧКА</b>, имеется автомобиль для сдачи в <b>ТРЕЙД-ИН</b>, дату визита запланировали на <b>дата</b>. ОТПРАВЛЮ СМС С АДРЕСОМ И ВИЗИТКОЙ.</span></span></div>
+        <div class="check-item"><input type="checkbox" id="item16"><span class="item-text"><span class="item-number">16.</span> <b data-field="name">«имя клиента»</b>, <b>БЛАГОДАРЮ</b> вас за звонок в компанию Нижегородец, <b>ВСЕГО ДОБРОГО, ДО СВИДАНИЯ!</b></span></div>
+    </div>
+
+    <!-- Нижняя панель -->
+    <div class="footer-bar">
+        <button class="reset-btn" id="resetBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9m0 0v6m0-6h6" />
+            </svg>
+            Сбросить всё
+        </button>
+        <span class="footer-note">Отметьте проговоренные пункты</span>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const MANAGER_KEY = 'checklist_manager_name';
+        const DEFAULT_MANAGER = 'Денис';
+
+        const checkboxes = document.querySelectorAll('.check-item input[type="checkbox"]');
+        const clientNameInput = document.getElementById('clientName');
+        const carModelInput = document.getElementById('carModel');
+        const carPriceInput = document.getElementById('carPrice');
+        const carMileageInput = document.getElementById('carMileage');
+        const visitDateInput = document.getElementById('visitDate');
+        const optCredit = document.getElementById('optCredit');
+        const optInstallment = document.getElementById('optInstallment');
+        const optTradeIn = document.getElementById('optTradeIn');
+        const summaryText = document.getElementById('summaryText');
+        const managerNameInput = document.getElementById('managerName');
+        const saveManagerBtn = document.getElementById('saveManagerBtn');
+        const saveStatus = document.getElementById('saveStatus');
+
+        function loadManagerName() {
+            let saved = null;
+            try { saved = localStorage.getItem(MANAGER_KEY); } catch (e) {}
+            if (saved && saved.trim()) {
+                managerNameInput.value = saved;
+            }
+            applyManagerName();
+        }
+
+        function applyManagerName() {
+            const raw = managerNameInput.value.trim();
+            const name = raw || DEFAULT_MANAGER;
+            document.querySelectorAll('[data-field="manager"]').forEach(el => {
+                el.textContent = name;
+            });
+        }
+
+        function saveManagerName() {
+            const raw = managerNameInput.value.trim();
+            try {
+                if (raw) localStorage.setItem(MANAGER_KEY, raw);
+                else localStorage.removeItem(MANAGER_KEY);
+            } catch (e) {}
+            applyManagerName();
+            saveManagerBtn.classList.add('saved');
+            saveStatus.classList.add('show');
+            setTimeout(() => {
+                saveManagerBtn.classList.remove('saved');
+                saveStatus.classList.remove('show');
+            }, 1400);
+        }
+
+        saveManagerBtn.addEventListener('click', saveManagerName);
+        managerNameInput.addEventListener('keydown', e => {
+            if (e.key === 'Enter') { e.preventDefault(); saveManagerName(); }
+        });
+        managerNameInput.addEventListener('input', applyManagerName);
+
+        optCredit.addEventListener('change', () => {
+            if (optCredit.checked) optInstallment.checked = false;
+            updateDynamic();
+        });
+        optInstallment.addEventListener('change', () => {
+            if (optInstallment.checked) optCredit.checked = false;
+            updateDynamic();
+        });
+
+        function updateItemStyle(checkbox) {
+            const item = checkbox.closest('.check-item');
+            if (!item) return;
+            item.classList.toggle('done', checkbox.checked);
+        }
+
+        checkboxes.forEach(cb => {
+            updateItemStyle(cb);
+            cb.addEventListener('change', e => updateItemStyle(e.target));
+        });
+
+        document.querySelectorAll('.check-item').forEach(item => {
+            item.addEventListener('click', e => {
+                if (e.target.tagName === 'INPUT' && e.target.type === 'checkbox') return;
+                const cb = item.querySelector('input[type="checkbox"]');
+                if (cb) {
+                    cb.checked = !cb.checked;
+                    cb.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            });
+        });
+
+        function escapeHtml(str) {
+            return str.replace(/[&<>"]/g, function(c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+            });
+        }
+
+        function updateDynamic() {
+            const nameValue = clientNameInput.value.trim();
+            document.querySelectorAll('[data-field="name"]').forEach(el => {
+                if (nameValue) {
+                    el.textContent = nameValue;
+                    el.classList.remove('ph-empty');
+                } else {
+                    el.textContent = '«имя клиента»';
+                    el.classList.add('ph-empty');
+                }
+            });
+
+            const name = nameValue || 'имя клиента';
+            const car = carModelInput.value.trim() || 'авто';
+            const price = carPriceInput.value.trim() || 'цена';
+            const mileage = carMileageInput.value.trim();
+            const visitDate = visitDateInput.value.trim() || 'дата';
+
+            let purchaseType = '';
+            if (optCredit.checked) purchaseType = 'КРЕДИТ';
+            else if (optInstallment.checked) purchaseType = 'РАССРОЧКА';
+
+            const tradeIn = optTradeIn.checked;
+
+            let summary = 'Давайте подведем краткий итог нашего разговора, чтобы я зафиксировал информацию: ';
+            summary += '<b>' + escapeHtml(name) + '</b>, ';
+            summary += 'интересуетесь <b>' + escapeHtml(car) + '</b> за <b>' + escapeHtml(price) + '</b>';
+            if (mileage) {
+                summary += ' (пробег <b>' + escapeHtml(mileage) + '</b>)';
+            }
+            summary += ', ';
+            if (purchaseType) {
+                summary += 'рассматриваете покупку в <b>' + purchaseType + '</b>, ';
+            }
+            if (tradeIn) {
+                summary += 'имеется автомобиль для сдачи в <b>ТРЕЙД-ИН</b>, ';
+            }
+            summary += 'дату визита запланировали на <b>' + escapeHtml(visitDate) + '</b>. ';
+            summary += 'ОТПРАВЛЮ СМС С АДРЕСОМ И ВИЗИТКОЙ.';
+
+            summaryText.innerHTML = summary;
+        }
+
+        [clientNameInput, carModelInput, carPriceInput, carMileageInput, visitDateInput].forEach(inp => {
+            inp.addEventListener('input', updateDynamic);
+        });
+        optTradeIn.addEventListener('change', updateDynamic);
+
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            clientNameInput.value = '';
+            carModelInput.value = '';
+            carPriceInput.value = '';
+            carMileageInput.value = '';
+            visitDateInput.value = '';
+            optCredit.checked = false;
+            optInstallment.checked = false;
+            optTradeIn.checked = false;
+            checkboxes.forEach(cb => {
+                cb.checked = false;
+                updateItemStyle(cb);
+            });
+            updateDynamic();
+        });
+
+        loadManagerName();
+        updateDynamic();
+    })();
+</script>
+</body>
+</html>
